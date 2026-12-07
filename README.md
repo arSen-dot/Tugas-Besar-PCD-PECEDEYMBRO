@@ -174,7 +174,7 @@ Jalankan `evaluate.py --n 100` untuk angka final laporan.
 
 ---
 
-## Keterbatasan (jujur)
+## Keterbatasan
 
 - Matte PPM-100 disimpan sebagai JPG — kompresi membuat tepi ground
   truth sedikit ber-noise.
