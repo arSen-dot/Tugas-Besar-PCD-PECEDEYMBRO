@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ganti latar foto formal otomatis dengan MODNet trimap-free. Tugas Besar Pengolahan Citra Digital, Kelompok PECEDEYMBRO, ITERA.">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>Ganti Latar Foto Formal · PECEDEYMBRO</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314181f'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23f4f1ea' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Lewati ke area kerja</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="PECEDEYMBRO, beranda">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-text">
+          <strong>PECEDEYMBRO</strong>
+          <small>Portrait Matting Studio</small>
+        </span>
+      </a>
+      <div class="header-meta">
+        <span class="pill">IF25-40410 · Kelas RB</span>
+        <span class="pill pill-status" id="model-status" title="Status model MODNet di server">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="model-status-text">Memeriksa model…</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Tugas Besar Pengolahan Citra Digital · ITERA</p>
+        <h1 id="hero-title">Ganti latar foto formal <em>otomatis</em>, tanpa trimap.</h1>
+        <p class="lede">
+          Unggah foto portrait, pilih metode dan warna latar, lalu unduh hasil
+          beresolusi penuh. Metode usulan <strong>MODNet</strong> (Ke dkk., 2022)
+          bekerja trimap-free dengan backbone MobileNetV2, dibandingkan dengan
+          baseline <strong>GrabCut</strong> dan <strong>Otsu–morfologi</strong>.
+        </p>
+        <ul class="hero-badges" aria-label="Ringkasan metode">
+          <li>MODNet trimap-free</li>
+          <li>Latar merah / biru</li>
+          <li>Alpha matte + hasil JPG</li>
+        </ul>
+      </div>
+      <aside class="hero-team" aria-label="Tim penyusun">
+        <p class="hero-team-title">Kelompok PECEDEYMBRO</p>
+        <ul>
+          <li><span>Afnan Imadurrosyad</span><small>Project Leader</small></li>
+          <li><span>Yabes Situmorang</span><small>Data Engineer &amp; Annotator</small></li>
+          <li><span>Reksa Ariel Saputra</span><small>CV &amp; Application Engineer</small></li>
+          <li><span>Daffa Muhamad Khadafi</span><small>Evaluation &amp; QA Analyst</small></li>
+        </ul>
+        <p class="hero-team-foot">Dosen: Mohamad Idris, S.Si., M.Sc.</p>
+      </aside>
+    </section>
+
+    <section class="workspace wrap" id="workspace" aria-label="Area kerja">
+      <div class="panel panel-input">
+        <div class="panel-head">
+          <span class="step" aria-hidden="true">01</span>
+          <div>
+            <h2>Pilih foto &amp; pengaturan</h2>
+            <p>Foto diproses di memori server dan tidak disimpan permanen.</p>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0"
+             aria-label="Pilih foto atau tarik dan lepas foto ke sini">
+          <input type="file" id="file-input" accept="image/jpeg,image/png,.jpg,.jpeg,.png" hidden>
+          <div class="dropzone-empty" id="dropzone-empty">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m0 0 4 4m-4-4L8 8"/>
+                <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+              </svg>
+            </span>
+            <strong>Tarik foto ke sini</strong>
+            <span>atau klik untuk memilih · JPG / PNG · maks. 10 MB</span>
+          </div>
+          <figure class="dropzone-preview" id="dropzone-preview" hidden>
+            <img id="preview-thumb" alt="Pratinjau foto yang dipilih">
+            <figcaption id="file-meta">—</figcaption>
+            <button type="button" class="btn btn-quiet btn-small" id="remove-file">Ganti foto</button>
+          </figure>
+        </div>
+
+        <div id="options">
+          <fieldset class="field" id="method-field">
+            <legend>Metode</legend>
+            <div class="choice-grid">
+              <label class="choice">
+                <input type="radio" name="metode" value="MODNet" checked>
+                <span class="choice-card">
+                  <span class="choice-title">MODNet <span class="tag">Usulan</span></span>
+                  <span class="choice-desc">Trimap-free, detail rambut halus.</span>
+                </span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="metode" value="GrabCut">
+                <span class="choice-card">
+                  <span class="choice-title">GrabCut</span>
+                  <span class="choice-desc">Baseline, di-seed dari mask Otsu.</span>
+                </span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="metode" value="Otsu">
+                <span class="choice-card">
+                  <span class="choice-title">Otsu</span>
+                  <span class="choice-desc">Baseline ambang + morfologi.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" id="color-field">
+            <legend>Warna latar</legend>
+            <div class="swatch-grid">
+              <label class="swatch">
+                <input type="radio" name="warna" value="merah" checked>
+                <span class="swatch-card">
+                  <span class="swatch-dot swatch-merah" aria-hidden="true"></span>
+                  <span><strong>Merah</strong><small>RGB 210, 30, 30</small></span>
+                </span>
+              </label>
+              <label class="swatch">
+                <input type="radio" name="warna" value="biru">
+                <span class="swatch-card">
+                  <span class="swatch-dot swatch-biru" aria-hidden="true"></span>
+                  <span><strong>Biru</strong><small>RGB 30, 80, 200</small></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" id="toggle-field">
+            <legend>Pemrosesan</legend>
+            <div class="toggle-list">
+              <label class="toggle">
+                <input type="checkbox" id="opt-denoise" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <strong>Denoise ringan</strong>
+                  <small>Gaussian blur 3×3 sebelum matting.</small>
+                </span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="opt-morfologi" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <strong>Pembersihan morfologi</strong>
+                  <small>Opening/closing 3×3 + feathering alpha.</small>
+                </span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="opt-lubang" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <strong>Perbaiki lubang alpha</strong>
+                  <small>GrabCut dari alpha MODNet. Hanya untuk MODNet.</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="process-btn" disabled>
+            <span class="btn-label">Proses foto</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="sample-btn">Pakai foto contoh</button>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite">
+          Pilih foto dulu untuk mulai.
+        </p>
+
+        <div class="alert" id="error-box" role="alert" hidden>
+          <span class="alert-icon" aria-hidden="true">!</span>
+          <span id="error-text"></span>
+        </div>
+
+        <p class="privacy-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="10" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          </svg>
+          Upload hanya diproses di memori/temp server, lalu temp dihapus. Tidak ada
+          foto yang disimpan ke disk permanen.
+        </p>
+      </div>
+
+      <aside class="panel panel-preview" aria-label="Pratinjau foto asli">
+        <div class="preview-top">
+          <span class="step" aria-hidden="true">Live</span>
+          <span class="preview-label">Pratinjau asli</span>
+        </div>
+        <div class="preview-frame" id="preview-frame">
+          <div class="preview-empty" id="preview-empty">
+            <span aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <circle cx="8.5" cy="9" r="1.5"/>
+                <path d="m4 17 5-5 4 4 3-3 4 4"/>
+              </svg>
+            </span>
+            <strong>Belum ada foto</strong>
+            <small>Hasil, alpha matte, dan foto asli akan tampil berdampingan setelah diproses.</small>
+          </div>
+          <img id="preview-large" alt="Pratinjau foto asli" hidden>
+          <span class="preview-tag" id="preview-tag" hidden>Foto asli</span>
+        </div>
+        <div class="preview-tips">
+          <h3>Tips foto formal</h3>
+          <ul>
+            <li>Gunakan foto portrait dengan wajah terlihat jelas.</li>
+            <li>Latar asli yang tidak terlalu ramai memberi hasil lebih rapi.</li>
+            <li>Resolusi besar diperbolehkan; hasil dipertahankan seukuran aslinya.</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <section class="results wrap" id="results" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <div>
+          <p class="eyebrow">Hasil pemrosesan</p>
+          <h2 id="results-title">Selesai. Bandingkan dan unduh.</h2>
+        </div>
+        <div class="results-meta" id="results-meta"></div>
+      </div>
+
+      <div class="result-grid">
+        <figure class="result-card">
+          <div class="result-media">
+            <img id="result-original" alt="Foto asli yang diunggah">
+          </div>
+          <figcaption><span class="num">01</span> Foto asli</figcaption>
+        </figure>
+
+        <figure class="result-card">
+          <div class="result-media media-alpha">
+            <img id="result-alpha" alt="Alpha matte grayscale hasil segmentasi">
+            <span class="media-empty" id="alpha-empty" hidden>Alpha tidak tersedia di respons ini.</span>
+          </div>
+          <figcaption><span class="num">02</span> Alpha matte (grayscale)</figcaption>
+        </figure>
+
+        <figure class="result-card result-card-output">
+          <div class="result-media media-output">
+            <img id="result-output" alt="Hasil foto dengan latar formal baru">
+          </div>
+          <figcaption>
+            <span><span class="num">03</span> Hasil latar <span id="result-color">merah</span></span>
+            <a class="btn btn-download" id="download-btn" href="#" download hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v11m0 0 4-4m-4 4-4-4"/>
+                <path d="M5 20h14"/>
+              </svg>
+              Download JPG
+            </a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="results-actions">
+        <a class="btn btn-primary" id="download-btn-2" href="#" download hidden>
+          Download hasil (JPG)
+        </a>
+        <button type="button" class="btn btn-quiet" id="reset-btn">Foto lain</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-title">PECEDEYMBRO · Penggantian Latar Foto Formal Otomatis</p>
+        <p>Tugas Besar Pengolahan Citra Digital (IF25-40410) · Semester Ganjil 2026/2027 · ITERA</p>
+      </div>
+      <div class="footer-meta">
+        <p>Metode usulan: MODNet trimap-free · Baseline: Otsu–morfologi &amp; GrabCut</p>
+        <p>Dosen: Mohamad Idris, S.Si., M.Sc. · Kelas RB</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

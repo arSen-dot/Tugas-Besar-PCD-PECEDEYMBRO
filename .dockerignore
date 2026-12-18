@@ -1,0 +1,29 @@
+.git
+.gitignore
+.github
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.ipynb_checkpoints
+.pytest_cache
+.mypy_cache
+
+# Model diunduh saat runtime (disimpan di volume docker).
+models/*.ckpt
+models/MODNet/
+models/_ckpt_download/
+
+# Dataset & hasil lokal tidak perlu masuk image.
+data/PPM-100/
+data/P3M-10k/
+data/ground_truth/
+output/*
+!output/.gitkeep
+
+*.zip
+*.tar.gz
+*.rar
+.DS_Store
+Thumbs.db

@@ -5,6 +5,9 @@ src/__pycache__/
 venv/
 env/
 .venv/
+.pytest_cache/
+.mypy_cache/
+*.log
 .streamlit/
 .vscode/
 .idea/
